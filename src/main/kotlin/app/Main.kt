@@ -1,6 +1,6 @@
-package com.michel.djlibrary
+package com.michel.djprepstudio
 
-import com.michel.djlibrary.app.App
+import com.michel.djprepstudio.app.App
 
 fun main() {
     App().run()

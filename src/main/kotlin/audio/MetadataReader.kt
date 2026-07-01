@@ -1,6 +1,6 @@
-package com.michel.djlibrary.audio
+package com.michel.djprepstudio.audio
 
-import com.michel.djlibrary.model.Track
+import com.michel.djprepstudio.model.Track
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import java.nio.file.Path

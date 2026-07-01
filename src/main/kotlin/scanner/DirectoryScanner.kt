@@ -1,4 +1,4 @@
-package com.michel.djlibrary.scanner
+package com.michel.djprepstudio.scanner
 
 import java.nio.file.Files
 import java.nio.file.Path

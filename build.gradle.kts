@@ -2,7 +2,7 @@ plugins {
     kotlin("jvm") version "2.3.21"
 }
 
-group = "com.michel.djlibrary"
+group = "com.michel.djprepstudio"
 version = "1.0-SNAPSHOT"
 
 repositories {

@@ -1,18 +1,21 @@
-package com.michel.djlibrary.app
+package com.michel.djprepstudio.app
 
-import com.michel.djlibrary.scanner.DirectoryScanner
+import com.michel.djprepstudio.scanner.DirectoryScanner
 import javax.swing.JFileChooser
 import kotlin.system.measureTimeMillis
 import java.util.logging.Level
 import java.util.logging.Logger
-import com.michel.djlibrary.library.LibraryManager
-import com.michel.djlibrary.model.Track
+import com.michel.djprepstudio.library.LibraryManager
+import com.michel.djprepstudio.model.Track
 
 class App {
 
     fun run() {
 
-        Logger.getLogger("org.jaudiotagger").level = Level.SEVERE
+        // Silence jaudiotagger logs
+        val logger = Logger.getLogger("org.jaudiotagger")
+        logger.level = Level.SEVERE
+        logger.useParentHandlers = false
 
         val musicFolder = chooseFolder() ?: return
 

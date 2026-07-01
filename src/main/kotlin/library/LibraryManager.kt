@@ -1,8 +1,8 @@
-package com.michel.djlibrary.library
+package com.michel.djprepstudio.library
 
-import com.michel.djlibrary.audio.MetadataReader
-import com.michel.djlibrary.model.Track
-import com.michel.djlibrary.scanner.DirectoryScanner
+import com.michel.djprepstudio.audio.MetadataReader
+import com.michel.djprepstudio.model.Track
+import com.michel.djprepstudio.scanner.DirectoryScanner
 import java.nio.file.Path
 
 class LibraryManager {

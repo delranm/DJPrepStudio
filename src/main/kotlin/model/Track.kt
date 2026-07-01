@@ -1,4 +1,4 @@
-package com.michel.djlibrary.model
+package com.michel.djprepstudio.model
 
 import java.nio.file.Path
 
