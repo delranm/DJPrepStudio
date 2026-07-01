@@ -2,10 +2,17 @@ package com.michel.djlibrary.app
 
 import com.michel.djlibrary.scanner.DirectoryScanner
 import javax.swing.JFileChooser
+import kotlin.system.measureTimeMillis
+import java.util.logging.Level
+import java.util.logging.Logger
+import com.michel.djlibrary.library.LibraryManager
+import com.michel.djlibrary.model.Track
 
 class App {
 
     fun run() {
+
+        Logger.getLogger("org.jaudiotagger").level = Level.SEVERE
 
         val musicFolder = chooseFolder() ?: return
 
@@ -15,15 +22,30 @@ class App {
         println("Analyse de : $musicFolder")
         println()
 
-        val scanner = DirectoryScanner()
-        val files = scanner.scan(musicFolder)
+        val manager = LibraryManager()
 
-        println("${files.size} fichier(s) MP3 trouvé(s)")
+        lateinit var tracks: List<Track>
+
+        val elapsed = measureTimeMillis {
+            tracks = manager.scan(musicFolder)
+        }
+
+
+        tracks.take(10).forEach { track ->
+
+            println("-----------------------------------")
+            println(track.artist)
+            println(track.title)
+            println(track.genre)
+            println("${track.duration} sec")
+            println("${track.bitRate} kb/s")
+        }
+
+
+        println("${tracks.size} fichier(s) MP3 trouvé(s)")
+        println("Temps d'analyse : ${elapsed} ms")
         println()
 
-        files.forEach {
-            println(it)
-        }
     }
 
     /**

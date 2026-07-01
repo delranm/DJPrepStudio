@@ -10,7 +10,11 @@ repositories {
 }
 
 dependencies {
+
     testImplementation(kotlin("test"))
+
+    implementation("net.jthink:jaudiotagger:3.0.1")
+
 }
 
 kotlin {
