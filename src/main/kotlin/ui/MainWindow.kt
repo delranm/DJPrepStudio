@@ -1,19 +1,32 @@
 package com.michel.djprepstudio.ui
 
+import com.michel.djprepstudio.app.AppController
+import com.michel.djprepstudio.ui.model.TrackTableModel
+import com.michel.djprepstudio.ui.panels.FolderPanel
+import com.michel.djprepstudio.ui.panels.SearchPanel
 import com.michel.djprepstudio.util.Constants
 import java.awt.BorderLayout
-import javax.swing.JFrame
-import javax.swing.JScrollPane
-import javax.swing.JTable
+import javax.swing.*
 
 /**
  * Main application window.
  */
 class MainWindow : JFrame(Constants.APP_NAME) {
 
-    private val table = JTable(TrackTableModel())
+    private val tableModel = TrackTableModel()
 
-    private val statusBar = StatusBar()
+    private val table = JTable(tableModel)
+
+    private val folderPanel =
+        FolderPanel()
+
+    private val searchPanel =
+        SearchPanel()
+
+    private val statusBar =
+        StatusBar()
+
+    private val controller = AppController()
 
     init {
 
@@ -28,9 +41,72 @@ class MainWindow : JFrame(Constants.APP_NAME) {
 
         layout = BorderLayout()
 
+        jMenuBar = AppMenuBar()
+
+        val northPanel = JPanel()
+
+        northPanel.layout = BoxLayout(
+            northPanel,
+            BoxLayout.Y_AXIS
+        )
+
+        northPanel.add(folderPanel)
+        northPanel.add(searchPanel)
+
+        add(northPanel, BorderLayout.NORTH)
+
         add(JScrollPane(table), BorderLayout.CENTER)
+
+        table.autoCreateRowSorter = true
+
+        table.fillsViewportHeight = true
+
+        table.setAutoCreateColumnsFromModel(true)
+
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
 
         add(statusBar, BorderLayout.SOUTH)
 
+        folderPanel.browseButton.addActionListener {
+
+            val chooser = JFileChooser()
+
+            chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+
+            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+
+                val folder = chooser.selectedFile.toPath()
+
+                controller.setSelectedFolder(folder)
+
+                folderPanel.setFolder(folder.toString())
+
+                folderPanel.setScanEnabled(true)
+
+                statusBar.setMessage("Folder selected")
+
+            }
+
+        }
+
+        folderPanel.scanButton.addActionListener {
+
+            folderPanel.setScanEnabled(false)
+
+            statusBar.setMessage("Scanning...")
+
+            val tracks = controller.scanCurrentFolder()
+
+            tableModel.setTracks(tracks)
+
+            searchPanel.updateTrackCount(tracks.size)
+
+            statusBar.setMessage("${tracks.size} tracks loaded")
+
+            folderPanel.setScanEnabled(true)
+
+        }
+        
     }
+
 }

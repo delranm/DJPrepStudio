@@ -1,5 +1,6 @@
 package com.michel.djprepstudio.app
 
+import com.michel.djprepstudio.ui.MainWindow
 import javax.swing.SwingUtilities
 
 class App {
@@ -8,7 +9,7 @@ class App {
 
         SwingUtilities.invokeLater {
 
-            AppController().start()
+            MainWindow().isVisible = true
 
         }
 

@@ -10,10 +10,17 @@ class LibraryManager {
     private val scanner = DirectoryScanner()
     private val reader = MetadataReader()
 
+    private val tracks = mutableListOf<Track>()
+
     fun scan(folder: Path): List<Track> {
 
-        val files = scanner.scan(folder)
+        tracks.clear()
 
-        return files.map { reader.read(it) }
+        tracks += scanner.scan(folder)
+            .map { reader.read(it) }
+
+        return tracks
     }
+
+    fun getTracks(): List<Track> = tracks
 }

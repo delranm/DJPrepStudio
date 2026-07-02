@@ -1,5 +1,6 @@
 package com.michel.djprepstudio.ui
 
+import com.michel.djprepstudio.util.Messages
 import java.awt.BorderLayout
 import javax.swing.JLabel
 import javax.swing.JPanel
@@ -9,7 +10,7 @@ import javax.swing.JPanel
  */
 class StatusBar : JPanel(BorderLayout()) {
 
-    private val label = JLabel("Ready")
+    private val label = JLabel(Messages.READY)
 
     init {
         add(label, BorderLayout.WEST)
