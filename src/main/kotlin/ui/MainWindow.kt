@@ -1,11 +1,15 @@
 package com.michel.djprepstudio.ui
 
 import com.michel.djprepstudio.app.AppController
+import com.michel.djprepstudio.audio.AudioAnalyzer
 import com.michel.djprepstudio.ui.model.TrackTableModel
 import com.michel.djprepstudio.ui.panels.FolderPanel
 import com.michel.djprepstudio.ui.panels.SearchPanel
+import com.michel.djprepstudio.ui.panels.TrackDetailsPanel
 import com.michel.djprepstudio.util.Constants
 import java.awt.BorderLayout
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.util.regex.Pattern
 import javax.swing.*
 import javax.swing.event.DocumentEvent
@@ -34,6 +38,15 @@ class MainWindow : JFrame(Constants.APP_NAME) {
 
     private val controller = AppController()
 
+    private val trackDetailsPanel = TrackDetailsPanel()
+
+    private val analyzeButton =
+        JButton("Analyze")
+
+    private val audioAnalyzer = AudioAnalyzer(
+        "C:\\Users\\mdelr\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1.1-full_build\\bin\\ffmpeg.exe"
+    )
+
     init {
 
         defaultCloseOperation = EXIT_ON_CLOSE
@@ -59,9 +72,24 @@ class MainWindow : JFrame(Constants.APP_NAME) {
         northPanel.add(folderPanel)
         northPanel.add(searchPanel)
 
+        val buttonPanel = JPanel(BorderLayout())
+
+        buttonPanel.add(analyzeButton, BorderLayout.WEST)
+
+        northPanel.add(buttonPanel)
+
         add(northPanel, BorderLayout.NORTH)
 
-        add(JScrollPane(table), BorderLayout.CENTER)
+        val splitPane = JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT,
+            JScrollPane(table),
+            trackDetailsPanel
+        )
+
+        splitPane.resizeWeight = 0.75
+        splitPane.dividerLocation = 700
+
+        add(splitPane, BorderLayout.CENTER)
 
         table.autoCreateRowSorter = true
 
@@ -72,6 +100,24 @@ class MainWindow : JFrame(Constants.APP_NAME) {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
 
         table.rowSorter = sorter
+
+        table.selectionModel.addListSelectionListener {
+
+            if (it.valueIsAdjusting) return@addListSelectionListener
+
+            val viewRow = table.selectedRow
+
+            if (viewRow < 0) {
+                trackDetailsPanel.display(null)
+                return@addListSelectionListener
+            }
+
+            val modelRow = table.convertRowIndexToModel(viewRow)
+
+            trackDetailsPanel.display(
+                tableModel.getTrack(modelRow)
+            )
+        }
 
         add(statusBar, BorderLayout.SOUTH)
 
@@ -114,6 +160,36 @@ class MainWindow : JFrame(Constants.APP_NAME) {
             folderPanel.setScanEnabled(true)
         }
 
+        analyzeButton.addActionListener {
+
+            val viewRow = table.selectedRow
+
+            if (viewRow < 0) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a track."
+                )
+                return@addActionListener
+            }
+
+            val modelRow = table.convertRowIndexToModel(viewRow)
+
+            val track = tableModel.getTrack(modelRow)
+
+            if (track.analysis == null) {
+                statusBar.setMessage("Analyzing...")
+
+                if (!track.isAnalyzed) {
+                    statusBar.setMessage("Analyzing ${track.title}...")
+                    track.analysis = audioAnalyzer.analyze(track)
+                }
+            }
+
+            trackDetailsPanel.display(track)
+            trackDetailsPanel.displayAnalysis(track.analysis)
+
+            statusBar.setMessage("Analysis completed")
+        }
 
 
         searchPanel.addSearchListener(
@@ -141,6 +217,36 @@ class MainWindow : JFrame(Constants.APP_NAME) {
 
             }
         )
+
+        table.addMouseListener(object : MouseAdapter() {
+
+            override fun mouseClicked(e: MouseEvent) {
+
+                if (e.clickCount != 2)
+                    return
+
+                val row = table.selectedRow
+
+                if (row < 0)
+                    return
+
+                val modelRow = table.convertRowIndexToModel(row)
+
+                val track = tableModel.getTrack(modelRow)
+
+                if (!track.isAnalyzed) {
+
+                    statusBar.setMessage("Analyzing...")
+
+                    track.analysis = audioAnalyzer.analyze(track)
+                }
+
+                trackDetailsPanel.display(track)
+                trackDetailsPanel.displayAnalysis(track.analysis)
+
+                statusBar.setMessage("Ready")
+            }
+        })
 
     }
 

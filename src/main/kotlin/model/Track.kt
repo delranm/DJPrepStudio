@@ -1,5 +1,6 @@
 package com.michel.djprepstudio.model
 
+import com.michel.djprepstudio.audio.AudioAnalysis
 import java.nio.file.Path
 
 data class Track(
@@ -20,7 +21,13 @@ data class Track(
 
     val bitRate: Int = 0,
 
-    val sampleRate: Int = 0
+    val sampleRate: Int = 0,
+
+    var analysis: AudioAnalysis? = null,
 
 
-)
+    ) {
+
+    val isAnalyzed: Boolean
+        get() = analysis != null
+}

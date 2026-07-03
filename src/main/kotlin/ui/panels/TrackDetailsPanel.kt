@@ -1,5 +1,6 @@
 package com.michel.djprepstudio.ui.panels
 
+import com.michel.djprepstudio.audio.AudioAnalysis
 import com.michel.djprepstudio.model.Track
 import java.awt.GridBagConstraints
 import java.awt.GridBagLayout
@@ -20,6 +21,9 @@ class TrackDetailsPanel : JPanel(GridBagLayout()) {
     private val durationValue = JLabel("-")
     private val bitrateValue = JLabel("-")
     private val sampleRateValue = JLabel("-")
+    private val introValue = JLabel("-")
+    private val outroValue = JLabel("-")
+    private val recommendationValue = JLabel("-")
 
     init {
 
@@ -36,6 +40,11 @@ class TrackDetailsPanel : JPanel(GridBagLayout()) {
         addRow("Duration", durationValue, row++)
         addRow("Bitrate", bitrateValue, row++)
         addRow("Sample Rate", sampleRateValue, row++)
+
+        addRow("Intro", introValue, row++)
+        addRow("Outro", outroValue, row++)
+        addRow("Recommendation", recommendationValue, row++)
+
     }
 
     private fun addRow(name: String, value: JLabel, row: Int) {
@@ -106,4 +115,28 @@ class TrackDetailsPanel : JPanel(GridBagLayout()) {
 
         return "%d:%02d".format(minutes, remaining)
     }
+
+    fun displayAnalysis(analysis: AudioAnalysis?) {
+
+        if (analysis == null) {
+
+            introValue.text = "-"
+
+            outroValue.text = "-"
+
+            recommendationValue.text = "-"
+
+            return
+        }
+
+        introValue.text =
+            "%.2f s".format(analysis.introSilenceMs / 1000.0)
+
+        outroValue.text =
+            "%.2f s".format(analysis.outroSilenceMs / 1000.0)
+
+        recommendationValue.text =
+            analysis.recommendation
+    }
+
 }

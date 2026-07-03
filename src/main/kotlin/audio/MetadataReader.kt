@@ -27,7 +27,7 @@ class MetadataReader {
 
             year = tag?.getFirst(FieldKey.YEAR) ?: "",
 
-            duration = audioFile.audioHeader.trackLength.toLong(),
+            duration = audioFile.audioHeader.trackLength.toLong() * 1000,
 
             bitRate = audioFile.audioHeader.bitRateAsNumber.toInt(),
 
