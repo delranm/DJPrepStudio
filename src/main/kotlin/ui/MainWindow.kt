@@ -6,7 +6,11 @@ import com.michel.djprepstudio.ui.panels.FolderPanel
 import com.michel.djprepstudio.ui.panels.SearchPanel
 import com.michel.djprepstudio.util.Constants
 import java.awt.BorderLayout
+import java.util.regex.Pattern
 import javax.swing.*
+import javax.swing.event.DocumentEvent
+import javax.swing.event.DocumentListener
+import javax.swing.table.TableRowSorter
 
 /**
  * Main application window.
@@ -16,6 +20,8 @@ class MainWindow : JFrame(Constants.APP_NAME) {
     private val tableModel = TrackTableModel()
 
     private val table = JTable(tableModel)
+
+    private val sorter = TableRowSorter(tableModel)
 
     private val folderPanel =
         FolderPanel()
@@ -65,6 +71,8 @@ class MainWindow : JFrame(Constants.APP_NAME) {
 
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
 
+        table.rowSorter = sorter
+
         add(statusBar, BorderLayout.SOUTH)
 
         folderPanel.browseButton.addActionListener {
@@ -99,14 +107,42 @@ class MainWindow : JFrame(Constants.APP_NAME) {
 
             tableModel.setTracks(tracks)
 
-            searchPanel.updateTrackCount(tracks.size)
+            searchPanel.updateShowing(table.rowCount)
 
             statusBar.setMessage("${tracks.size} tracks loaded")
 
             folderPanel.setScanEnabled(true)
-
         }
-        
+
+
+
+        searchPanel.addSearchListener(
+            object : DocumentListener {
+
+                override fun insertUpdate(e: DocumentEvent) = updateFilter()
+
+                override fun removeUpdate(e: DocumentEvent) = updateFilter()
+
+                override fun changedUpdate(e: DocumentEvent) = updateFilter()
+
+                private fun updateFilter() {
+
+                    val text = searchPanel.getSearchText()
+
+                    if (text.isBlank()) {
+                        sorter.rowFilter = null
+                    } else {
+                        sorter.rowFilter =
+                            RowFilter.regexFilter("(?i)${Pattern.quote(text)}")
+                    }
+
+                    searchPanel.updateShowing(table.rowCount)
+                }
+
+            }
+        )
+
     }
+
 
 }

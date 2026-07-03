@@ -84,4 +84,7 @@ class TrackTableModel : AbstractTableModel() {
 
     }
 
+    fun isEmpty(): Boolean = tracks.isEmpty()
+
+
 }
